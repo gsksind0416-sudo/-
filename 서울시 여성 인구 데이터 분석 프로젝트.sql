@@ -12,9 +12,9 @@ describe local_statistics;
 select* from seoul limit 10;
 select distinct 시군구명 from seoul;
 
-select count(*) as 행정동 수,
-count(distinct(시군구명)) as 구 수,
-sum(계<>남자+여자)as 불일치 수
+select count(*) as 행정동수,
+count(distinct(시군구명)) as 구수,
+sum(계<>남자+여자)as 불일치수
 from seoul;
 
 select 시군구명,
