@@ -1,11 +1,9 @@
 use population;
 
-
 create or replace view seoul as
 select* 
 from local_statistics
 where 시도명='서울특별시';
-
 
 
 describe local_statistics;
@@ -17,6 +15,7 @@ count(distinct(시군구명)) as 구수,
 sum(계<>남자+여자)as 불일치수
 from seoul;
 
+
 select 시군구명,
 sum(계) as 1인가구수,
 sum(남자)as 남성,
@@ -26,7 +25,6 @@ round(sum(여자)/sum(계)*100,1)as 여성비율
 from seoul
 group by 시군구명
 order by 여성 desc;
-
 
 
 select s.시군구명 as 구,
@@ -61,7 +59,63 @@ group by s.시군구명
 order by sum(s.여자) desc;
 
 
+select count(distinct 자치구_코드_명) as 구수,
+       min(기준_년분기_코드) as 시작,
+       max(기준_년분기_코드) as 끝
+from 전처리;
 
+
+select count(*) as 일치구수
+from (select distinct 시군구명 from seoul) r
+join (select distinct 자치구_코드_명 from 전처리) s
+  on r.시군구명 = s.자치구_코드_명;
+
+
+select s.서비스_업종_코드_명 as 업종,
+s.자치구_코드_명 as 구,
+round(s.여성_매출_금액 / 100000000.0, 1) as 여성매출_억
+from 전처리 s
+join (select 시군구명
+      from seoul
+      group by 시군구명
+      order by sum(여자) desc
+      limit 5) t
+  on s.자치구_코드_명 = t.시군구명
+where s.기준_년분기_코드 = 20253
+  and s.서비스_업종_코드_명 in ('화장품','일반의류','커피-음료')
+order by 업종, s.여성_매출_금액 desc;
+
+
+select s.서비스_업종_코드_명 as 업종,
+s.자치구_코드_명 as 구,
+round(s.여성_매출_금액 / 100000000.0, 1) as 여성매출_억
+from 전처리 s
+join (select 시군구명
+      from seoul
+      group by 시군구명
+      order by sum(여자) / sum(계) desc
+      limit 5) t
+  on s.자치구_코드_명 = t.시군구명
+where s.기준_년분기_코드 = 20253
+  and s.서비스_업종_코드_명 in ('화장품','일반의류','커피-음료')
+order by 업종, s.여성_매출_금액 desc;
+
+
+select 서비스_업종_코드_명 as 업종,
+round(sum(여성_매출_금액) / 100000000.0, 1) as 수상위3개구_합계_억
+from 전처리
+where 기준_년분기_코드 = 20253
+  and 서비스_업종_코드_명 in ('화장품','일반의류','커피-음료')
+  and 자치구_코드_명 in ('관악구','강서구','송파구')
+group by 서비스_업종_코드_명;
+
+select 서비스_업종_코드_명 as 업종,
+round(sum(여성_매출_금액) / 100000000.0, 1) as 비율상위3개구_합계_억
+from 전처리
+where 기준_년분기_코드 = 20253
+  and 서비스_업종_코드_명 in ('화장품','일반의류','커피-음료')
+  and 자치구_코드_명 in ('마포구','노원구','서대문구')
+group by 서비스_업종_코드_명;
 
 
 
